@@ -236,7 +236,7 @@ class Proposal
         $options = $this->getOptions();
 
         // Option values saved before they were sanitized as integers are still stored as strings
-        $index = array_search((int)$value, array_map('intval', array_column($options, 'value')), true);
+        $index = array_search($value, array_map('strval', array_column($options, 'value')), true);
 
         if (false === $index) {
             return '';
