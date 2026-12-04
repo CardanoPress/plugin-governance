@@ -4,7 +4,7 @@ Donate link: https://www.paypal.com/donate/?hosted_button_id=T8MR6AMVWWGK8
 Tags: cardano, blockchain, web3, ada, token-gating
 Requires at least: 5.9
 Tested up to: 7.0.99
-Stable tag: 1.11.0
+Stable tag: 1.11.1
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/licenses.html
@@ -119,6 +119,16 @@ This plugin does not collect or process any personal user data unless you expres
 
 You can follow our [GitHub release](https://github.com/CardanoPress/plugin-governance/releases) for full details on updates to the plugins.
 
+= 1.11.1 =
+- Fix a fatal error when Blockfrost rate limits a request; it is now retried after a short backoff
+- Keep API keys out of logged request errors
+- Fix voting power counting every asset when a proposal has no policy ID
+- Fix vote result percentages, which added the option counts as text
+- Re-enable voting and clear the voting notice when a vote request fails
+- Show the chosen option in voting transactions again
+- Fix a raw HTML entity shown for a proposal without an end or snapshot date
+- Update the bundled framework to 2.19.0 and the Jetpack autoloader to 6.0.4
+
 = 1.11.0 =
 - Bundle with Vite and now pure ESM
 - Fully-typed codebase; including assets
@@ -182,3 +192,6 @@ First stable release (exact same version as 0.14.0)
 == Upgrade Notice ==
 
 Please ensure that you back up your website before upgrading or modifying any of the code.
+
+= 1.11.1 =
+Fixes a fatal error when Blockfrost rate limits a request. The next major version of CardanoPress - Governance requires PHP 8.2 or higher; update PHP before updating to it.
