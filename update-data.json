@@ -6,9 +6,9 @@
   "author"         : "Gene Alyson Fortunado Torcende",
   "author_profile" : "https://cardanopress.io",
   "requires"       : "5.9.0",
-  "tested"         : "7.0.99",
+  "tested"         : "7.1.99",
   "requires_php"   : "7.4",
-  "upgrade_notice" : "Please do the update now to seamlessly use the official WordPress Plugin Directory version",
+  "upgrade_notice" : "Fixes a fatal error when Blockfrost rate limits a request. The next major version of CardanoPress - Governance requires PHP 8.2 or higher; update PHP before updating to it.",
   "sections"       : {
     "description"  : "<p>The Governance plugins allows projects to engage with their users by allowing them to cast votes on-chain; set up the parameters around voting power and view historic proposals and their results.</p>"
   }

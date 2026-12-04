@@ -3,7 +3,7 @@ Contributors: pbwebdev, gaft
 Donate link: https://www.paypal.com/donate/?hosted_button_id=T8MR6AMVWWGK8
 Tags: cardano, blockchain, web3, ada, token-gating
 Requires at least: 5.9
-Tested up to: 7.0.99
+Tested up to: 7.1.99
 Stable tag: 1.11.1
 Requires PHP: 7.4
 License: GPLv3
@@ -126,6 +126,7 @@ You can follow our [GitHub release](https://github.com/CardanoPress/plugin-gover
 - Fix vote result percentages, which added the option counts as text
 - Re-enable voting and clear the voting notice when a vote request fails
 - Show the chosen option in voting transactions again
+- Fix PHP warnings and notices when voting on a proposal without a voting fee address
 - Return `--` instead of the `&mdash;` HTML entity for proposal dates that are not set
 - Update the bundled framework to 2.19.0 and the Jetpack autoloader to 6.0.4
 
