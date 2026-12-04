@@ -8,6 +8,7 @@ namespace Tests\Integration;
 
 use PBWebDev\CardanoPress\Governance\Actions;
 use PBWebDev\CardanoPress\Governance\Application;
+use PBWebDev\CardanoPress\Governance\Manifest;
 use PBWebDev\CardanoPress\Governance\Snapshot;
 use Tests\LoadDependencies;
 use WP_Ajax_UnitTestCase;
@@ -156,6 +157,19 @@ class ActionsTest extends WP_Ajax_UnitTestCase
 
         $this->assertFalse($output['success']);
         $this->assertSame($this->actions->getAjaxMessage('invalidHash'), $output['data']);
+    }
+
+    public function test_localized_messages_include_the_unrecorded_vote_message(): void
+    {
+        $handle = Manifest::HANDLE_PREFIX . 'script';
+
+        wp_register_script($handle, 'https://example.test/script.js', [], '1.0.0', true);
+        $this->actions->localizeMessages();
+
+        $this->assertStringContainsString(
+            '"unrecorded":"Your vote transaction was sent but could not be recorded.',
+            (string) wp_scripts()->get_data($handle, 'data')
+        );
     }
 
     /**

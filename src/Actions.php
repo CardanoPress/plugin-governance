@@ -39,6 +39,8 @@ class Actions implements HookInterface
         $messages = [
             'voting' => __('Processing...', 'cardanopress-governance'),
             'invalid' => __('Invalid proposal ID', 'cardanopress-governance'),
+            // phpcs:ignore Generic.Files.LineLength.TooLong
+            'unrecorded' => __('Your vote transaction was sent but could not be recorded. Please do not vote again; contact the site administrator.', 'cardanopress-governance'),
         ];
         $messages = apply_filters('cp-governance-script_messages', $messages);
 

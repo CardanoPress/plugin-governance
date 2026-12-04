@@ -1,6 +1,7 @@
 export const cardanoPressGovernanceMessages = window.cardanoPressGovernanceMessages || {
     voting: '',
     invalid: '',
+    unrecorded: '',
 }
 
 const transformToAda = (proposalId: string, optionValue: string) => {
@@ -26,11 +27,25 @@ export const handleVote = async (proposalId: string, optionValue: string) => {
 
     const result = await pushTransaction(proposalId, optionValue, verification.data)
 
-    if (result.success) {
-        return await pushToDB(proposalId, optionValue, result.data.transaction)
+    if (!result.success) {
+        return result
     }
 
-    return result
+    try {
+        const response = await pushToDB(proposalId, optionValue, result.data.transaction)
+
+        if (response.success) {
+            return response
+        }
+    } catch {
+    }
+
+    // The transaction is already on its way, so voting again would pay a second time
+    return {
+        success: false,
+        submitted: true,
+        data: cardanoPressGovernanceMessages.unrecorded,
+    }
 }
 
 const verifyVote = async (proposalId: string, optionValue: string) => {
