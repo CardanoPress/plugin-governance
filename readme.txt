@@ -125,7 +125,7 @@ You can follow our [GitHub release](https://github.com/CardanoPress/plugin-gover
 - A proposal without a policy ID now gives no token voting power, where it counted every asset on PHP 8 and raised warnings on PHP 7.4, and its snapshot no longer fetches every asset
 - Fix vote result percentages, which added the option counts as text
 - When a vote fails before the wallet transaction, clear the voting notice and let the voter try again
-- Once a vote transaction is sent but cannot be recorded, keep voting disabled on the page and tell the voter not to vote again, so a retry cannot pay twice; reloading the page enables voting again, since the vote was not recorded
+- Once a vote transaction is sent but cannot be recorded, keep voting disabled on the page and tell the voter not to vote again, so a retry cannot pay twice; reloading the page may enable voting again if the vote was not recorded
 - Show the chosen option in voting transactions and in "You voted" again, for proposals saved by any version
 - Fix PHP warnings and notices when voting on a proposal without a voting fee address
 - Return `--` instead of the `&mdash;` HTML entity for proposal dates that are not set
