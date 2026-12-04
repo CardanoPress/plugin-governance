@@ -74,6 +74,17 @@ class ProposalTest extends WP_UnitTestCase
         $this->assertSame('No', $proposal->getOptionLabel('2'));
     }
 
+    public function test_getOptionLabel_finds_string_stored_value_from_string_input(): void
+    {
+        add_post_meta($this->postId, 'proposal_options', ['label' => 'Yes', 'value' => '1']);
+        add_post_meta($this->postId, 'proposal_options', ['label' => 'No', 'value' => '2']);
+
+        $proposal = new Proposal($this->postId);
+
+        $this->assertSame('Yes', $proposal->getOptionLabel('1'));
+        $this->assertSame('No', $proposal->getOptionLabel('2'));
+    }
+
     public function test_getOptionLabel_returns_empty_string_for_missing_value(): void
     {
         add_post_meta($this->postId, 'proposal_options', ['label' => 'Yes', 'value' => 1]);
