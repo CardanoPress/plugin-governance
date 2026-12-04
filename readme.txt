@@ -126,7 +126,7 @@ You can follow our [GitHub release](https://github.com/CardanoPress/plugin-gover
 - Fix vote result percentages, which added the option counts as text
 - Re-enable voting and clear the voting notice when a vote request fails
 - Show the chosen option in voting transactions again
-- Fix a raw HTML entity shown for a proposal without an end or snapshot date
+- Return `--` instead of the `&mdash;` HTML entity for proposal dates that are not set
 - Update the bundled framework to 2.19.0 and the Jetpack autoloader to 6.0.4
 
 = 1.11.0 =
