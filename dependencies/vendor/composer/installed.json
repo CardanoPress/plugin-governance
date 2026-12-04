@@ -2,36 +2,35 @@
     "packages": [
         {
             "name": "automattic/jetpack-autoloader",
-            "version": "v5.0.21",
-            "version_normalized": "5.0.21.0",
+            "version": "v6.0.4",
+            "version_normalized": "6.0.4.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Automattic/jetpack-autoloader.git",
-                "reference": "07b6e0d9b5f948659ce8503140551d5758865a3c"
+                "reference": "d7ac81dbe5c7ef4ad32fffe32a584d6b111b2440"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Automattic/jetpack-autoloader/zipball/07b6e0d9b5f948659ce8503140551d5758865a3c",
-                "reference": "07b6e0d9b5f948659ce8503140551d5758865a3c",
+                "url": "https://api.github.com/repos/Automattic/jetpack-autoloader/zipball/d7ac81dbe5c7ef4ad32fffe32a584d6b111b2440",
+                "reference": "d7ac81dbe5c7ef4ad32fffe32a584d6b111b2440",
                 "shasum": ""
             },
             "require": {
                 "composer-plugin-api": "^2.2",
-                "php": ">=7.2"
+                "php": ">=7.4"
             },
             "require-dev": {
-                "automattic/phpunit-select-config": "^1.0.9",
+                "automattic/phpunit-select-config": "^1.0.12",
                 "composer/composer": "^2.2",
                 "yoast/phpunit-polyfills": "^4.0.0"
             },
-            "time": "2026-07-13T23:33:42+00:00",
+            "time": "2026-11-16T15:45:09+00:00",
             "type": "composer-plugin",
             "extra": {
                 "class": "Automattic\\Jetpack\\Autoloader\\CustomAutoloaderPlugin",
-                "autotagger": true,
                 "mirror-repo": "Automattic/jetpack-autoloader",
                 "branch-alias": {
-                    "dev-trunk": "5.0.x-dev"
+                    "dev-trunk": "6.0.x-dev"
                 },
                 "changelogger": {
                     "link-template": "https://github.com/Automattic/jetpack-autoloader/compare/v${old}...v${new}"
@@ -63,23 +62,23 @@
                 "wordpress"
             ],
             "support": {
-                "source": "https://github.com/Automattic/jetpack-autoloader/tree/v5.0.21"
+                "source": "https://github.com/Automattic/jetpack-autoloader/tree/v6.0.4"
             },
             "install-path": "../automattic/jetpack-autoloader"
         },
         {
             "name": "cardanopress/framework",
-            "version": "v2.18.1",
-            "version_normalized": "2.18.1.0",
+            "version": "v2.19.0",
+            "version_normalized": "2.19.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/CardanoPress/framework.git",
-                "reference": "a5c652cb6c40dc69b46681b24484bc9146c395ce"
+                "reference": "b80892f8ebc524ccf4971150959b052cc0aa18fb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/CardanoPress/framework/zipball/a5c652cb6c40dc69b46681b24484bc9146c395ce",
-                "reference": "a5c652cb6c40dc69b46681b24484bc9146c395ce",
+                "url": "https://api.github.com/repos/CardanoPress/framework/zipball/b80892f8ebc524ccf4971150959b052cc0aa18fb",
+                "reference": "b80892f8ebc524ccf4971150959b052cc0aa18fb",
                 "shasum": ""
             },
             "require": {
@@ -91,7 +90,7 @@
                 "coenjacobs/mozart": "^0.7.1",
                 "themeplate/tester": "^2.1"
             },
-            "time": "2026-06-18T02:57:00+00:00",
+            "time": "2026-12-04T07:11:24+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -124,7 +123,7 @@
             ],
             "support": {
                 "issues": "https://github.com/CardanoPress/framework/issues",
-                "source": "https://github.com/CardanoPress/framework/tree/v2.18.1"
+                "source": "https://github.com/CardanoPress/framework/tree/v2.19.0"
             },
             "install-path": "../cardanopress/framework"
         },

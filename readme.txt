@@ -3,8 +3,8 @@ Contributors: pbwebdev, gaft
 Donate link: https://www.paypal.com/donate/?hosted_button_id=T8MR6AMVWWGK8
 Tags: cardano, blockchain, web3, ada, token-gating
 Requires at least: 5.9
-Tested up to: 7.0.99
-Stable tag: 1.11.0
+Tested up to: 7.1.99
+Stable tag: 1.11.1
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/licenses.html
@@ -119,6 +119,18 @@ This plugin does not collect or process any personal user data unless you expres
 
 You can follow our [GitHub release](https://github.com/CardanoPress/plugin-governance/releases) for full details on updates to the plugins.
 
+= 1.11.1 =
+- Fix a fatal error when Blockfrost rate limits a request; it is now retried after a short backoff
+- Mask the configured Blockfrost project IDs in request errors
+- A proposal without a policy ID now gives no token voting power, where it counted every asset on PHP 8 and raised warnings on PHP 7.4, and its snapshot no longer fetches every asset
+- Fix vote result percentages, which added the option counts as text
+- When a vote fails before the wallet transaction, clear the voting notice and let the voter try again
+- Once a vote transaction is sent but cannot be recorded, keep voting disabled on the page and tell the voter not to vote again, so a retry cannot pay twice; reloading the page may enable voting again if the vote was not recorded
+- Show the chosen option in voting transactions and in "You voted" again, for proposals saved by any version
+- Fix PHP warnings and notices when voting on a proposal without a voting fee address
+- Return `--` instead of the `&mdash;` HTML entity for proposal dates that are not set
+- Update the bundled framework to 2.19.0 and the Jetpack autoloader to 6.0.4
+
 = 1.11.0 =
 - Bundle with Vite and now pure ESM
 - Fully-typed codebase; including assets
@@ -182,3 +194,6 @@ First stable release (exact same version as 0.14.0)
 == Upgrade Notice ==
 
 Please ensure that you back up your website before upgrading or modifying any of the code.
+
+= 1.11.1 =
+Fixes a fatal error when Blockfrost rate limits a request. The next major version of CardanoPress - Governance requires PHP 8.2 or higher; update PHP before updating to it.
