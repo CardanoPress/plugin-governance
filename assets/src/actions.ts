@@ -34,7 +34,7 @@ export const handleVote = async (proposalId: string, optionValue: string) => {
     try {
         const response = await pushToDB(proposalId, optionValue, result.data.transaction)
 
-        if (response.success) {
+        if (true === response?.success && null != response.data?.data && null != response.data?.message) {
             return response
         }
     } catch {
@@ -101,5 +101,11 @@ const pushToDB = async (proposalId: string, optionValue: string, transaction: st
             optionValue,
             transaction,
         }),
-    }).then((response) => response.json())
+    }).then((response) => {
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`)
+        }
+
+        return response.json()
+    })
 }
