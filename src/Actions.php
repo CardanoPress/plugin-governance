@@ -39,6 +39,8 @@ class Actions implements HookInterface
         $messages = [
             'voting' => __('Processing...', 'cardanopress-governance'),
             'invalid' => __('Invalid proposal ID', 'cardanopress-governance'),
+            // phpcs:ignore Generic.Files.LineLength.TooLong
+            'unrecorded' => __('Your vote transaction was sent but could not be recorded. Please do not vote again; contact the site administrator.', 'cardanopress-governance'),
         ];
         $messages = apply_filters('cp-governance-script_messages', $messages);
 
@@ -86,19 +88,16 @@ class Actions implements HookInterface
         }
 
         $votingFee = $proposal->getFee();
-
-        if (empty($votingFee)) {
-            wp_send_json_error($this->getAjaxMessage('somethingWrong'));
-            return;
-        }
-
         $votingPower = $proposal->getVotingPower($userProfile);
 
         if (0 === $votingPower) {
             wp_send_json_error($this->getAjaxMessage('noVotingPower'));
         }
 
-        $votingFee['address'] = $votingFee['address'][$userProfile->connectedNetwork()];
+        $votingFee = [
+            'amount' => $votingFee['amount'] ?? 0,
+            'address' => $votingFee['address'][$userProfile->connectedNetwork()] ?? '',
+        ];
 
         wp_send_json_success(compact('votingFee', 'votingPower'));
     }

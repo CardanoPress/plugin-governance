@@ -64,6 +64,8 @@ window.addEventListener('alpine:init', () => {
             })
 
             this.isProcessing = true
+            let submitted = false
+
             try {
                 const proposalId = this.$root.dataset.proposal || '0'
                 const response = await handleVote(proposalId, this.selected)
@@ -74,12 +76,15 @@ window.addEventListener('alpine:init', () => {
 
                     window.cardanoPress.api.addNotice({ type: 'info', text: response.data.message })
                 } else {
+                    submitted = !!response.submitted
+
                     window.cardanoPress.api.addNotice({ type: 'warning', text: response.data })
                 }
             } catch {
             } finally {
                 window.cardanoPress.api.removeNotice('proposalVote')
-                this.isProcessing = false
+                // Stay disabled once a transaction was submitted but not recorded
+                this.isProcessing = submitted
             }
         },
     }))
