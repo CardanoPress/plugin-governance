@@ -121,11 +121,12 @@ You can follow our [GitHub release](https://github.com/CardanoPress/plugin-gover
 
 = 1.11.1 =
 - Fix a fatal error when Blockfrost rate limits a request; it is now retried after a short backoff
-- Keep API keys out of logged request errors
-- Fix voting power counting every asset when a proposal has no policy ID
+- Mask the configured Blockfrost project IDs in request errors
+- A proposal without a policy ID now gives no token voting power, where it counted every asset on PHP 8 and raised warnings on PHP 7.4, and its snapshot no longer fetches every asset
 - Fix vote result percentages, which added the option counts as text
-- Re-enable voting and clear the voting notice when a vote request fails
-- Show the chosen option in voting transactions again
+- When a vote fails before the wallet transaction, clear the voting notice and let the voter try again
+- Once a vote transaction is sent but cannot be recorded, keep voting disabled and tell the voter not to vote again, so a retry cannot pay twice
+- Show the chosen option in voting transactions and in "You voted" again, for proposals saved by any version
 - Fix PHP warnings and notices when voting on a proposal without a voting fee address
 - Return `--` instead of the `&mdash;` HTML entity for proposal dates that are not set
 - Update the bundled framework to 2.19.0 and the Jetpack autoloader to 6.0.4
