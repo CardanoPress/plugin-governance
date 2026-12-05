@@ -14,6 +14,6 @@ parameters:
     - .cache/wordpress
     - .cache/wordpress-tests-lib
     - dependencies
-    - ../cardanopress
+    - .cache/cardanopress
   dynamicConstantNames:
     - CP_GOVERNANCE_FILE
