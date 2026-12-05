@@ -24,10 +24,20 @@
     "optimize-autoloader": true,
     "sort-packages": true,
     "allow-plugins": {
+      "composer/installers": true,
       "dealerdirect/phpcodesniffer-composer-installer": true,
       "phpstan/extension-installer": true
     }
   },
+  "repositories": [
+    {
+      "type": "composer",
+      "url": "https://wpackagist.org",
+      "only": [
+        "wpackagist-plugin/cardanopress"
+      ]
+    }
+  ],
   "minimum-stability": "stable",
   "prefer-stable": true,
   "require": {
@@ -37,7 +47,8 @@
   },
   "require-dev": {
     "coenjacobs/mozart": "^0.7.1",
-    "themeplate/tester": "^2.1"
+    "themeplate/tester": "^2.1",
+    "wpackagist-plugin/cardanopress": ">=1.36.5"
   },
   "autoload": {
     "psr-4": {
@@ -47,6 +58,13 @@
   "autoload-dev": {
     "psr-4": {
       "Tests\\": "tests"
+    }
+  },
+  "extra": {
+    "installer-paths": {
+      ".cache/cardanopress/": [
+        "wpackagist-plugin/cardanopress"
+      ]
     }
   },
   "scripts": {
