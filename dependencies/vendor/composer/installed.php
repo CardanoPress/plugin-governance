@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => '__root__',
-        'pretty_version' => 'dev-develop',
-        'version' => 'dev-develop',
-        'reference' => 'e82ba366f3e768d7126a2539e7dca63a45922e20',
+        'pretty_version' => 'dev-main',
+        'version' => 'dev-main',
+        'reference' => '6ff18fb40b3419844ec01fea423e57e092e75760',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -11,9 +11,9 @@
     ),
     'versions' => array(
         '__root__' => array(
-            'pretty_version' => 'dev-develop',
-            'version' => 'dev-develop',
-            'reference' => 'e82ba366f3e768d7126a2539e7dca63a45922e20',
+            'pretty_version' => 'dev-main',
+            'version' => 'dev-main',
+            'reference' => '6ff18fb40b3419844ec01fea423e57e092e75760',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
@@ -29,9 +29,9 @@
             'dev_requirement' => false,
         ),
         'cardanopress/framework' => array(
-            'pretty_version' => 'v2.19.0',
-            'version' => '2.19.0.0',
-            'reference' => 'b80892f8ebc524ccf4971150959b052cc0aa18fb',
+            'pretty_version' => 'v2.19.1',
+            'version' => '2.19.1.0',
+            'reference' => '3732a8f75653d3c61bd1ada896473c21e2c4114c',
             'type' => 'library',
             'install_path' => __DIR__ . '/../cardanopress/framework',
             'aliases' => array(),
