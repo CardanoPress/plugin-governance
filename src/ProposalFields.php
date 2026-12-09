@@ -24,15 +24,34 @@ class ProposalFields implements HookInterface
     {
         add_action('init', function () {
             if ($this->application->isReady()) {
-                foreach (cardanoPress()->option('policy_ids') as $policy) {
-                    $this->policyIds[$policy['value']] = $policy['label'];
-                }
+                $this->policyIds = self::mapPolicyIds(cardanoPress()->option('policy_ids'));
             }
         }, 11);
 
         foreach (['id', 'options'] as $metaKey) {
             add_filter('sanitize_post_meta_proposal_' . $metaKey . '_for_proposal', [$this, 'sanitizeNumber'], 10, 2);
         }
+    }
+
+    /**
+     * @param mixed $policyIds
+     * @return array<string, string>
+     */
+    public static function mapPolicyIds($policyIds): array
+    {
+        $mapped = [];
+
+        if (! is_array($policyIds)) {
+            return $mapped;
+        }
+
+        foreach ($policyIds as $policy) {
+            if (is_array($policy) && isset($policy['value'], $policy['label'])) {
+                $mapped[$policy['value']] = $policy['label'];
+            }
+        }
+
+        return $mapped;
     }
 
     /**
