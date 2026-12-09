@@ -68,6 +68,11 @@ class ProposalCPT implements HookInterface
         }
 
         $options = get_post_meta($postId, 'proposal_options', false);
+
+        if (false === $options) {
+            return;
+        }
+
         $data = get_post_meta($postId, '_proposal_data', true) ?: [];
         $updated = false;
 
