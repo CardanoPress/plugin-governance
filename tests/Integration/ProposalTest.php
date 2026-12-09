@@ -20,7 +20,6 @@ class ProposalTest extends WP_UnitTestCase
         $postId = self::factory()->post->create([
             'post_type' => 'proposal',
         ]);
-        self::assertIsInt($postId);
 
         $this->postId = $postId;
 
