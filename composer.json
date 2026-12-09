@@ -55,7 +55,7 @@
   },
   "require-dev": {
     "coenjacobs/mozart": "^0.7.1",
-    "themeplate/tester": "^2.1",
+    "themeplate/tester": "^2.7",
     "wpackagist-plugin/cardanopress": ">=1.36.5"
   },
   "autoload": {
