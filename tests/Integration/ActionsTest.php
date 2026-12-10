@@ -221,7 +221,6 @@ class ActionsTest extends WP_Ajax_UnitTestCase
         $this->bootReadyApplication();
 
         $userId = self::factory()->user->create();
-        self::assertIsInt($userId);
         wp_set_current_user($userId);
 
         $profile = Application::getInstance()->userProfile();
@@ -231,7 +230,6 @@ class ActionsTest extends WP_Ajax_UnitTestCase
             'post_type' => 'proposal',
             'post_status' => 'publish',
         ]);
-        self::assertIsInt($postId);
 
         update_post_meta($postId, 'proposal_id', 1234);
         update_post_meta($postId, 'proposal_config', '');

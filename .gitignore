@@ -2,5 +2,12 @@
 .vscode/
 logs/
 .cache/
-vendor/
+/vendor/*
+!/vendor/autoload_packages.php
+!/vendor/index.php
+!/vendor/composer/
+/vendor/composer/*
+!/vendor/composer/jetpack_autoload_classmap.php
+!/vendor/composer/jetpack_autoload_filemap.php
+!/vendor/composer/index.php
 .DS_Store

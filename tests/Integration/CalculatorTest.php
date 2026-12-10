@@ -27,7 +27,6 @@ class CalculatorTest extends WP_UnitTestCase
             'post_date' => $postDate,
             'post_date_gmt' => $postDate,
         ]);
-        self::assertIsInt($postId);
 
         update_post_meta($postId, 'proposal_policy', '');
         update_post_meta($postId, 'proposal_config', '');
@@ -35,7 +34,6 @@ class CalculatorTest extends WP_UnitTestCase
         $proposal = new Proposal($postId);
 
         $userId = self::factory()->user->create();
-        self::assertIsInt($userId);
 
         $user = get_user_by('ID', $userId);
         self::assertInstanceOf(\WP_User::class, $user);
