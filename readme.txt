@@ -4,7 +4,7 @@ Donate link: https://www.paypal.com/donate/?hosted_button_id=T8MR6AMVWWGK8
 Tags: cardano, blockchain, web3, ada, token-gating
 Requires at least: 5.9
 Tested up to: 7.2.99
-Stable tag: 1.11.3
+Stable tag: 1.11.4
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/licenses.html
@@ -118,6 +118,13 @@ This plugin does not collect or process any personal user data unless you expres
 == Changelog ==
 
 You can follow our [GitHub release](https://github.com/CardanoPress/plugin-governance/releases) for full details on updates to the plugins.
+
+= 1.11.4 =
+- Fix the proposal voting area and votes staying on the earlier user after a plugin signs a user in or out later in the same request
+- Fix a fatal error on every page when Governance is active next to CardanoPress 1.12.0 to 1.28.0
+- Fix PHP warnings logged by admin-ajax requests without an action on sites where another CardanoPress plugin runs background tasks
+- Update the bundled CardanoPress framework to 2.19.4 (Guzzle 7.18.0)
+- Update package and dependencies
 
 = 1.11.3 =
 - Let other CardanoPress plugins find the bundled framework in Governance on a cold start
