@@ -1,12 +1,12 @@
 {
-  "new_version"    : "1.11.2",
+  "new_version"    : "1.11.3",
   "homepage"       : "https://wordpress.org/plugins/cardanopress-governance/",
   "download_link"  : "https://downloads.wordpress.org/plugin/cardanopress-governance.zip",
-  "last_updated"   : "2026-12-07",
+  "last_updated"   : "2026-12-10",
   "author"         : "Gene Alyson Fortunado Torcende",
   "author_profile" : "https://cardanopress.io",
   "requires"       : "5.9.0",
-  "tested"         : "7.1.99",
+  "tested"         : "7.2.99",
   "requires_php"   : "7.4",
   "upgrade_notice" : "Fixes a fatal error when Blockfrost rate limits a request. The next major version of CardanoPress - Governance requires PHP 8.2 or higher; update PHP before updating to it.",
   "sections"       : {
