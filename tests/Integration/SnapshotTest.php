@@ -201,10 +201,8 @@ class SnapshotTest extends WP_UnitTestCase
     {
         return [
             'snapshot, voting closed' => ['wallets', 'archive'],
-            'snapshot, proposal trashed' => ['wallets', 'trash'],
             'snapshot, proposal deleted' => ['wallets', 'deleted'],
             'wallet scan, voting closed' => ['wallet', 'archive'],
-            'wallet scan, proposal trashed' => ['wallet', 'trash'],
             'wallet scan, proposal deleted' => ['wallet', 'deleted'],
         ];
     }
@@ -235,6 +233,22 @@ class SnapshotTest extends WP_UnitTestCase
         $this->assertSame(ActionScheduler_Store::STATUS_COMPLETE, $this->statusOf($retryId));
         $this->assertSame([], $this->pendingActions($hook, $args));
         $this->assertSame([], $this->pendingActions('wallet', compact('proposalPostId', 'userId')));
+    }
+
+    /** A trashed proposal can be restored, and its snapshot with it. */
+    public function test_a_waiting_snapshot_of_a_trashed_proposal_keeps_waiting(): void
+    {
+        $this->bootWithoutCore();
+        $this->createConnectedUser();
+        $proposalPostId = $this->createProposal();
+        $this->runAction(Snapshot::schedule(time() - MINUTE_IN_SECONDS, $proposalPostId));
+        [$retryId] = $this->pendingActions('wallets', compact('proposalPostId'));
+
+        wp_trash_post($proposalPostId);
+        $this->runAction($retryId);
+
+        $this->assertSame(ActionScheduler_Store::STATUS_COMPLETE, $this->statusOf($retryId));
+        $this->assertCount(1, $this->pendingActions('wallets', compact('proposalPostId')));
     }
 
     public function test_a_waiting_snapshot_that_core_returns_for_after_voting_has_closed_is_dropped(): void

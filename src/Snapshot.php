@@ -69,14 +69,15 @@ class Snapshot implements HookInterface
     }
 
     /**
-     * A scan is dropped once its proposal has closed, since no vote uses it then, and waits while core is not running.
+     * A scan is dropped once voting has closed or its proposal is deleted, since no vote uses it then,
+     * and waits while core is not running.
      *
      * @param array<string, int> $args
      */
     protected function isHeldBack(string $hook, array $args): bool
     {
-        if (in_array(get_post_status($args['proposalPostId']), ['archive', 'trash', false], true)) {
-            $this->log($hook . ' dropped, its proposal has closed: ' . wp_json_encode($args));
+        if (in_array(get_post_status($args['proposalPostId']), ['archive', false], true)) {
+            $this->log($hook . ' dropped, voting has closed or its proposal is gone: ' . wp_json_encode($args));
 
             return true;
         }
