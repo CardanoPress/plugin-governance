@@ -8,10 +8,13 @@ namespace Tests\Integration;
 
 use ActionScheduler;
 use ActionScheduler_LoggerSchema;
+use ActionScheduler_QueueCleaner;
 use ActionScheduler_Store;
 use ActionScheduler_StoreSchema;
 use PBWebDev\CardanoPress\Governance\Application;
+use PBWebDev\CardanoPress\Governance\Calculator;
 use PBWebDev\CardanoPress\Governance\Profile;
+use PBWebDev\CardanoPress\Governance\Proposal;
 use PBWebDev\CardanoPress\Governance\ProposalFields;
 use PBWebDev\CardanoPress\Governance\Snapshot;
 use Tests\LoadDependencies;
@@ -20,6 +23,8 @@ use WP_UnitTestCase;
 class SnapshotTest extends WP_UnitTestCase
 {
     use LoadDependencies;
+
+    protected const POLICY = 'policy1';
 
     protected function setUp(): void
     {
@@ -280,24 +285,36 @@ class SnapshotTest extends WP_UnitTestCase
         return $proposalPostId;
     }
 
-    public function test_a_lost_snapshot_reads_unscheduled_on_the_edit_screen(): void
+    protected function editScreenLabel(int $proposalPostId): string
     {
-        $proposalPostId = $this->createLostSnapshot();
-        $this->bootWithoutCore();
-
         global $pagenow;
         $pagenow = 'post.php';
         $_REQUEST['post'] = $proposalPostId;
         set_current_screen('post');
 
         try {
-            $label = (new ProposalFields())->getSchedule()['default'];
+            return (new ProposalFields())->getSchedule()['default'];
         } finally {
             unset($_REQUEST['post']);
             set_current_screen('front');
         }
+    }
 
-        $this->assertSame('Snapshot: <b>Unscheduled</b>', $label);
+    protected function saveWithSnapshotAt(int $proposalPostId, int $snapshotAt): void
+    {
+        update_post_meta($proposalPostId, 'proposal_snapshot', [
+            'date' => gmdate('Y-m-d', $snapshotAt),
+            'time' => gmdate('H:i', $snapshotAt),
+        ]);
+        wp_update_post(['ID' => $proposalPostId]);
+    }
+
+    public function test_a_lost_snapshot_reads_unscheduled_on_the_edit_screen(): void
+    {
+        $proposalPostId = $this->createLostSnapshot();
+        $this->bootWithoutCore();
+
+        $this->assertSame('Snapshot: <b>Unscheduled</b>', $this->editScreenLabel($proposalPostId));
     }
 
     public function test_saving_a_lost_snapshot_with_a_new_time_schedules_it_again(): void
@@ -306,17 +323,212 @@ class SnapshotTest extends WP_UnitTestCase
         $this->bootWithoutCore();
         $snapshotAt = (int) (ceil(time() / MINUTE_IN_SECONDS) * MINUTE_IN_SECONDS) + HOUR_IN_SECONDS;
 
-        update_post_meta($proposalPostId, 'proposal_snapshot', [
-            'date' => gmdate('Y-m-d', $snapshotAt),
-            'time' => gmdate('H:i', $snapshotAt),
-        ]);
-        wp_update_post(['ID' => $proposalPostId]);
+        $this->saveWithSnapshotAt($proposalPostId, $snapshotAt);
 
         $this->assertTrue(Snapshot::isScheduled($proposalPostId));
         $this->assertSame(
             $snapshotAt,
             as_next_scheduled_action(Snapshot::HOOK . 'wallets', compact('proposalPostId'), Snapshot::GROUP)
         );
+    }
+
+    protected function createTokenProposal(): int
+    {
+        $proposalPostId = $this->createProposal();
+
+        update_post_meta($proposalPostId, 'proposal_policy', self::POLICY);
+
+        return $proposalPostId;
+    }
+
+    /** Completes each queued wallet scan, recording the holdings a scan would have read. */
+    protected function completeWalletScans(int $proposalPostId, int $quantity): void
+    {
+        foreach ($this->pendingWalletScans($proposalPostId) as $actionId => $args) {
+            $this->recordWallet($proposalPostId, $args['userId'], $quantity);
+            ActionScheduler::store()->mark_complete($actionId);
+        }
+    }
+
+    protected function recordWallet(int $proposalPostId, int $userId, int $quantity): void
+    {
+        update_post_meta($proposalPostId, '_proposal_snapshot_' . $userId, [
+            ['unit' => 'lovelace', 'quantity' => '0'],
+            ['unit' => self::POLICY . 'token', 'quantity' => (string) $quantity],
+        ]);
+    }
+
+    protected function holdNow(int $userId, int $quantity): void
+    {
+        $user = get_user_by('id', $userId);
+        $this->assertInstanceOf(\WP_User::class, $user);
+
+        (new Profile($user))->saveAssets([
+            ['asset' => self::POLICY . 'token', '_quantity' => $quantity],
+        ]);
+    }
+
+    /** Ages finished actions past Action Scheduler's default retention and runs its cleaner, as a month on a site does. */
+    protected function deleteTaskHistory(int $proposalPostId): void
+    {
+        global $wpdb;
+
+        $age = 31 * DAY_IN_SECONDS + HOUR_IN_SECONDS;
+        $wpdb->query($wpdb->prepare(
+            "UPDATE {$wpdb->actionscheduler_actions}
+            SET last_attempt_gmt = last_attempt_gmt - INTERVAL %d SECOND,
+                last_attempt_local = last_attempt_local - INTERVAL %d SECOND
+            WHERE status IN ('complete', 'canceled', 'failed')",
+            $age,
+            $age
+        ));
+
+        (new ActionScheduler_QueueCleaner())->delete_old_actions();
+
+        $this->assertSame(0, Snapshot::wasScheduled($proposalPostId));
+    }
+
+    protected function tokenPower(int $proposalPostId, int $userId): int
+    {
+        $user = get_user_by('id', $userId);
+        $this->assertInstanceOf(\WP_User::class, $user);
+
+        return (new Calculator(new Proposal($proposalPostId), new Profile($user)))->getTokenPower();
+    }
+
+    public function test_voting_power_comes_from_a_snapshot_whose_task_history_was_deleted(): void
+    {
+        $this->bootWithCore();
+        $userId = $this->createConnectedUser();
+        $proposalPostId = $this->createTokenProposal();
+        $this->runAction(Snapshot::schedule(time() - MINUTE_IN_SECONDS, $proposalPostId));
+        $this->completeWalletScans($proposalPostId, 1000);
+        $this->holdNow($userId, 50);
+
+        $this->deleteTaskHistory($proposalPostId);
+
+        $this->assertSame(1000, $this->tokenPower($proposalPostId, $userId));
+    }
+
+    /** A snapshot taken by an earlier release, which recorded wallets only, and whose task history is gone. */
+    protected function createEarlierSnapshot(int $userId): int
+    {
+        $proposalPostId = $this->createTokenProposal();
+        $this->recordWallet($proposalPostId, $userId, 1000);
+        $this->assertSame(0, Snapshot::wasScheduled($proposalPostId));
+
+        return $proposalPostId;
+    }
+
+    public function test_voting_power_comes_from_a_snapshot_taken_by_an_earlier_release(): void
+    {
+        $this->bootWithCore();
+        $userId = $this->createConnectedUser();
+        $proposalPostId = $this->createEarlierSnapshot($userId);
+        $this->holdNow($userId, 50);
+
+        $this->assertSame(1000, $this->tokenPower($proposalPostId, $userId));
+    }
+
+    public function test_voting_power_on_an_upcoming_proposal_comes_from_current_holdings(): void
+    {
+        $this->bootWithCore();
+        $userId = $this->createConnectedUser();
+        $postDate = gmdate('Y-m-d H:i:s', time() + DAY_IN_SECONDS);
+        $proposalPostId = self::factory()->post->create([
+            'post_type' => 'proposal',
+            'post_status' => 'future',
+            'post_date' => $postDate,
+            'post_date_gmt' => $postDate,
+        ]);
+        update_post_meta($proposalPostId, 'proposal_policy', self::POLICY);
+        $this->recordWallet($proposalPostId, $userId, 1000);
+        $this->holdNow($userId, 50);
+        $this->assertSame('future', get_post_status($proposalPostId));
+
+        $this->assertSame(50, $this->tokenPower($proposalPostId, $userId));
+    }
+
+    /** @return array<string, array{0: string}> */
+    public function for_taken_snapshots(): array
+    {
+        return [
+            'snapshot with a recorded wallet' => ['wallet'],
+            'snapshot with no connected wallet' => ['empty'],
+            'snapshot taken by an earlier release' => ['earlier'],
+        ];
+    }
+
+    /** A snapshot that ran, then had its task history deleted. */
+    protected function createTakenSnapshot(string $kind): int
+    {
+        $this->bootWithCore();
+
+        if ('earlier' === $kind) {
+            return $this->createEarlierSnapshot($this->createConnectedUser());
+        }
+
+        if ('wallet' === $kind) {
+            $this->createConnectedUser();
+        }
+
+        $proposalPostId = $this->createTokenProposal();
+        $this->runAction(Snapshot::schedule(time() - MINUTE_IN_SECONDS, $proposalPostId));
+        $this->completeWalletScans($proposalPostId, 1000);
+        $this->deleteTaskHistory($proposalPostId);
+
+        return $proposalPostId;
+    }
+
+    /** @dataProvider for_taken_snapshots */
+    public function test_a_taken_snapshot_reads_completed_on_the_edit_screen(string $kind): void
+    {
+        $proposalPostId = $this->createTakenSnapshot($kind);
+
+        $this->assertSame('Snapshot: <b>Completed</b>', $this->editScreenLabel($proposalPostId));
+    }
+
+    /** @dataProvider for_taken_snapshots */
+    public function test_saving_a_taken_snapshot_with_a_new_time_schedules_nothing(string $kind): void
+    {
+        $proposalPostId = $this->createTakenSnapshot($kind);
+
+        $this->saveWithSnapshotAt($proposalPostId, time() + HOUR_IN_SECONDS);
+
+        $this->assertFalse(Snapshot::isScheduled($proposalPostId));
+    }
+
+    /** A snapshot that waited for core and was dropped once voting closed never ran. */
+    public function test_a_dropped_snapshot_reads_unscheduled_once_its_task_history_is_deleted(): void
+    {
+        $this->bootWithoutCore();
+        $this->createConnectedUser();
+        $proposalPostId = $this->createTokenProposal();
+        $this->runAction(Snapshot::schedule(time() - MINUTE_IN_SECONDS, $proposalPostId));
+        [$retryId] = $this->pendingActions('wallets', compact('proposalPostId'));
+        $this->closeProposal($proposalPostId, 'archive');
+        $this->runAction($retryId);
+
+        $this->deleteTaskHistory($proposalPostId);
+
+        $this->assertSame('Snapshot: <b>Unscheduled</b>', $this->editScreenLabel($proposalPostId));
+    }
+
+    /** @return array<int, array<string, int>> */
+    protected function pendingWalletScans(int $proposalPostId): array
+    {
+        $queued = as_get_scheduled_actions([
+            'hook' => Snapshot::HOOK . 'wallet',
+            'group' => Snapshot::GROUP,
+            'status' => ActionScheduler_Store::STATUS_PENDING,
+            'per_page' => -1,
+        ]);
+
+        return array_filter(array_map(static function ($action) {
+            return $action->get_args();
+        }, $queued), static function ($args) use ($proposalPostId) {
+            return $proposalPostId === $args['proposalPostId'];
+        });
     }
 
     /** @param int[] $userIds */

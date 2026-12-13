@@ -23,6 +23,7 @@ class Snapshot implements HookInterface
     public const HOOK = 'cp_governance_snapshot_';
     public const GROUP = 'cardanopress-governance';
     public const RETRY_DELAY = HOUR_IN_SECONDS;
+    public const TAKEN = '_proposal_snapshot_taken';
 
     public function __construct(LoggerInterface $logger)
     {
@@ -56,6 +57,26 @@ class Snapshot implements HookInterface
         ], 'ids');
 
         return count($retries);
+    }
+
+    /**
+     * Whether a scan started for this proposal, read from the proposal itself
+     * since Action Scheduler deletes completed actions after its retention period
+     */
+    public static function wasTaken(int $proposalPostId): bool
+    {
+        if (get_post_meta($proposalPostId, self::TAKEN, true)) {
+            return true;
+        }
+
+        // Snapshots taken before the marker existed are known by the wallets they recorded
+        foreach (array_keys((array) get_post_meta($proposalPostId)) as $key) {
+            if (preg_match('/^_proposal_snapshot_\d+$/', (string) $key)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public static function schedule(int $timestamp, int $proposalPostId): int
@@ -107,6 +128,7 @@ class Snapshot implements HookInterface
         }
 
         $this->lock();
+        update_post_meta($proposalPostId, self::TAKEN, time());
 
         foreach (get_users() as $user) {
             $userProfile = new Profile($user);
