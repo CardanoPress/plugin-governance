@@ -115,6 +115,13 @@ class Snapshot implements HookInterface
 
     public function scanWallets(int $proposalPostId): void
     {
+        // A second snapshot, scheduled by an earlier release, must not replace the recorded holdings
+        if (self::wasTaken($proposalPostId)) {
+            $this->log(self::HOOK . 'wallets skipped, already taken: ' . wp_json_encode(compact('proposalPostId')));
+
+            return;
+        }
+
         if ($this->isHeldBack(self::HOOK . 'wallets', compact('proposalPostId'))) {
             return;
         }

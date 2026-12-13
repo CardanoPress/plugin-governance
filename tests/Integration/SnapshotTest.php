@@ -498,6 +498,39 @@ class SnapshotTest extends WP_UnitTestCase
         $this->assertFalse(Snapshot::isScheduled($proposalPostId));
     }
 
+    /**
+     * An earlier release scheduled a second snapshot on a re-save once the task history was gone.
+     *
+     * @dataProvider for_taken_snapshots
+     */
+    public function test_a_second_snapshot_of_a_taken_proposal_scans_no_wallets(string $kind): void
+    {
+        $proposalPostId = $this->createTakenSnapshot($kind);
+        $this->createConnectedUser();
+        $actionId = Snapshot::schedule(time() - MINUTE_IN_SECONDS, $proposalPostId);
+
+        $this->runAction($actionId);
+
+        $this->assertSame(ActionScheduler_Store::STATUS_COMPLETE, $this->statusOf($actionId));
+        $this->assertWalletScansQueued($proposalPostId, []);
+    }
+
+    public function test_a_wallet_scan_of_a_snapshot_in_progress_still_waits_for_core(): void
+    {
+        $this->bootWithCore();
+        $userId = $this->createConnectedUser();
+        $proposalPostId = $this->createTokenProposal();
+        $this->runAction(Snapshot::schedule(time() - MINUTE_IN_SECONDS, $proposalPostId));
+        [$scanId] = array_keys($this->pendingWalletScans($proposalPostId));
+
+        $this->startNewRequest();
+        $this->bootWithoutCore();
+        $this->runAction($scanId);
+
+        $this->assertSame(ActionScheduler_Store::STATUS_COMPLETE, $this->statusOf($scanId));
+        $this->assertWalletScansQueued($proposalPostId, [$userId]);
+    }
+
     /** A snapshot that waited for core and was dropped once voting closed never ran. */
     public function test_a_dropped_snapshot_reads_unscheduled_once_its_task_history_is_deleted(): void
     {
