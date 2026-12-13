@@ -31,10 +31,6 @@ class Calculator
             return false;
         }
 
-        if (! Snapshot::wasScheduled($proposal->postId)) {
-            return false;
-        }
-
         if (! $this->getSnapshotData()) {
             return false;
         }
