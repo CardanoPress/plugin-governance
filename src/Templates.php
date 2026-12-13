@@ -19,6 +19,11 @@ class Templates extends AbstractTemplates
 
     protected function getLoaderFile(): string
     {
+        // The templates render through the core plugin, so without it the theme's own template is used.
+        if (! Application::getInstance()->isReady()) {
+            return '';
+        }
+
         $template = '';
 
         if (is_singular('proposal')) {
