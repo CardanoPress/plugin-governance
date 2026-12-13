@@ -36,6 +36,8 @@ class Application extends AbstractApplication
         $this->admin->setupHooks();
         $this->manifest->setupHooks();
         $this->templates->setupHooks();
+        // Registered without core, so a snapshot that falls due while core is not running can wait for it
+        (new Snapshot($this->logger('snapshot')))->setupHooks();
 
         add_action('cardanopress_loaded', [$this, 'init']);
     }
@@ -44,7 +46,6 @@ class Application extends AbstractApplication
     {
         load_plugin_textdomain($this->getData('TextDomain'));
 
-        (new Snapshot($this->logger('snapshot')))->setupHooks();
         (new Actions())->setupHooks();
         (new Shortcode())->setupHooks();
     }

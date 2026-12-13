@@ -7,6 +7,7 @@
 
 namespace PBWebDev\CardanoPress\Governance;
 
+use ActionScheduler_Store;
 use CardanoPress\Dependencies\Psr\Log\LoggerInterface;
 use CardanoPress\Interfaces\HookInterface;
 use CardanoPress\Traits\Loggable;
@@ -21,6 +22,7 @@ class Snapshot implements HookInterface
     public const LOCK = 'cpg_snapshot_lock_';
     public const HOOK = 'cp_governance_snapshot_';
     public const GROUP = 'cardanopress-governance';
+    public const RETRY_DELAY = HOUR_IN_SECONDS;
 
     public function __construct(LoggerInterface $logger)
     {
@@ -44,6 +46,12 @@ class Snapshot implements HookInterface
             'hook'     => self::HOOK . 'wallets',
             'args'     => compact('proposalPostId'),
             'group'    => self::GROUP,
+            // A failed snapshot never ran, so it counts as never scheduled and can be scheduled again
+            'status'   => [
+                ActionScheduler_Store::STATUS_PENDING,
+                ActionScheduler_Store::STATUS_RUNNING,
+                ActionScheduler_Store::STATUS_COMPLETE,
+            ],
             'per_page' => -1,
         ], 'ids');
 
@@ -60,8 +68,35 @@ class Snapshot implements HookInterface
         );
     }
 
+    /**
+     * A scan is dropped once its proposal has closed, since no vote uses it then, and waits while core is not running.
+     *
+     * @param array<string, int> $args
+     */
+    protected function isHeldBack(string $hook, array $args): bool
+    {
+        if (in_array(get_post_status($args['proposalPostId']), ['archive', 'trash', false], true)) {
+            $this->log($hook . ' dropped, its proposal has closed: ' . wp_json_encode($args));
+
+            return true;
+        }
+
+        if (Application::getInstance()->isReady()) {
+            return false;
+        }
+
+        as_schedule_single_action(time() + self::RETRY_DELAY, $hook, $args, self::GROUP);
+        $this->log($hook . ' waits for core: ' . wp_json_encode($args));
+
+        return true;
+    }
+
     public function scanWallets(int $proposalPostId): void
     {
+        if ($this->isHeldBack(self::HOOK . 'wallets', compact('proposalPostId'))) {
+            return;
+        }
+
         $this->lockKey = self::LOCK . md5(__METHOD__ . $proposalPostId);
 
         if ($this->isRunning()) {
@@ -101,6 +136,10 @@ class Snapshot implements HookInterface
 
     public function scanWallet(int $proposalPostId, int $userId): void
     {
+        if ($this->isHeldBack(self::HOOK . 'wallet', compact('proposalPostId', 'userId'))) {
+            return;
+        }
+
         $this->lockKey = self::LOCK . md5(__METHOD__ . $proposalPostId . $userId);
 
         if ($this->isRunning()) {
