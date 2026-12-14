@@ -292,7 +292,7 @@ class ProposalFields implements HookInterface
 
         if (Snapshot::isScheduled($_REQUEST['post'])) {
             $text = __('Scheduled', 'cardanopress-governance');
-        } elseif (Snapshot::wasScheduled($_REQUEST['post'])) {
+        } elseif (Snapshot::wasScheduled($_REQUEST['post']) || Snapshot::wasTaken($_REQUEST['post'])) {
             $text = __('Completed', 'cardanopress-governance');
         }
 
