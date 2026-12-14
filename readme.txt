@@ -123,7 +123,7 @@ You can follow our [GitHub release](https://github.com/CardanoPress/plugin-gover
 - Fix a fatal error on proposal pages while CardanoPress is inactive or cannot start
 - Fix snapshots lost when they fall due while CardanoPress is inactive or cannot start; they now wait until it runs again
 - Fix voting power falling back to current holdings 31 days after a proposal's snapshot
-- Update the bundled CardanoPress framework to 2.19.5 (Guzzle 7.18.0)
+- Update the bundled CardanoPress framework to 2.19.5
 - Update package and dependencies
 
 = 1.11.4 =
