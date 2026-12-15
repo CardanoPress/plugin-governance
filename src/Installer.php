@@ -35,7 +35,7 @@ class Installer extends AbstractInstaller
 
     public function noticeNeedingUpdatedCore(): void
     {
-        $version = '1.13.0';
+        $version = '2.0.0';
 
         if (
             ! $this->application->isReady() || version_compare(cardanoPress()->getData('Version'), $version, '>=')
@@ -49,14 +49,15 @@ class Installer extends AbstractInstaller
             __('core plugin', 'cardanopress-governance')
         );
         $message = sprintf(
-            __('%1$s requires the %2$s version %3$s for the voting fee feature.', 'cardanopress-governance'),
+            /* translators: 1: plugin name, 2: core plugin link, 3: core plugin version */
+            __('%1$s is made for the %2$s version %3$s or higher. Update the core plugin to choose a Chain Provider before Blockfrost closes.', 'cardanopress-governance'), // phpcs:ignore Generic.Files.LineLength.TooLong
             '<strong>' . $this->application->getData('Name') . '</strong>',
             $plugin,
             '<strong>' . $version . '</strong>'
         );
 
         ?>
-        <div class="notice notice-info">
+        <div class="notice notice-warning">
             <p><?php echo wp_kses($message, [
                 'a' => [
                     'href' => [],

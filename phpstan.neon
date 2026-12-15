@@ -7,6 +7,7 @@ parameters:
       - vendor
       - class-tgm-plugin-activation.php
       - tests/bundled-dependencies.php
+      - tests/Fixtures/core-stand-in.php
       - tests/smoke74.php
   scanFiles:
     - cardanopress-governance.php
