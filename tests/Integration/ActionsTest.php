@@ -40,13 +40,7 @@ class ActionsTest extends WP_Ajax_UnitTestCase
     /** @param array<int, mixed> $values */
     protected function fill_post(array $values): void
     {
-        $data = array_combine(self::REQUIRED_KEYS, $values);
-
-        if (!is_array($data)) {
-            return;
-        }
-
-        $_POST = array_merge($_POST, $data);
+        $_POST = array_merge($_POST, array_combine(self::REQUIRED_KEYS, $values));
     }
 
     protected function do_ajax(string $action): void

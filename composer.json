@@ -19,7 +19,7 @@
   ],
   "config": {
     "platform": {
-      "php": "7.4"
+      "php": "8.2"
     },
     "optimize-autoloader": true,
     "sort-packages": true,
@@ -49,12 +49,13 @@
   "minimum-stability": "stable",
   "prefer-stable": true,
   "require": {
-    "php": "^7.4|^8.2",
+    "php": "^8.2",
     "ext-json": "*",
     "ext-ctype": "*"
   },
   "require-dev": {
     "coenjacobs/mozart": "^0.7.1",
+    "phpunit/phpunit": "^9.6",
     "themeplate/tester": "^2.7",
     "wpackagist-plugin/cardanopress": ">=1.36.5"
   },
@@ -81,6 +82,7 @@
     "analyse": "themeplate analyse",
     "lint": "themeplate lint",
     "fix": "themeplate fix",
-    "test": "themeplate test"
+    "test": "themeplate test",
+    "smoke74": "@php tests/smoke74.php"
   }
 }
