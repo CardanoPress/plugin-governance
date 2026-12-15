@@ -5,7 +5,7 @@ Tags: cardano, blockchain, web3, ada, token-gating
 Requires at least: 5.9
 Tested up to: 7.2.99
 Stable tag: 1.11.5
-Requires PHP: 7.4
+Requires PHP: 8.2
 License: GPLv3
 License URI: https://www.gnu.org/licenses/licenses.html
 Requires Plugins: cardanopress
@@ -21,7 +21,7 @@ The CardanoPress Governance plugin allows projects to engage with their users by
 For any decentralised autonomous organisation, this is a must. The Governance plugins will allow you to write and
 publish proposals, allow you to set up the parameters around voting power and view historic proposals and their results.
 
-This plugin requires the parent plugin [CardanoPress](https://wordpress.org/plugins/cardanopress/) and a free account with [Blockfrost](http://bit.ly/3W90KDd) to be able to talk to the Cardano blockchain.
+This plugin requires the parent plugin [CardanoPress](https://wordpress.org/plugins/cardanopress/), which reads the Cardano blockchain through a Chain Provider, Demeter or Blockfrost, set up in its settings.
 
 The plugin is created by the team at [PB Web Development](https://pbwebdev.com).
 

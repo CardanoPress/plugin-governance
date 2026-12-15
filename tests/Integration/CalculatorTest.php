@@ -47,11 +47,6 @@ class CalculatorTest extends WP_UnitTestCase
         ];
 
         $reflection = new \ReflectionMethod($calculator, 'getToken');
-
-        if (PHP_VERSION_ID < 80100) {
-            $reflection->setAccessible(true);
-        }
-
         $result = $reflection->invoke($calculator, $assets);
 
         $this->assertSame(0, $result);

@@ -1,7 +1,7 @@
 {
   "config": {
     "platform": {
-      "php": "7.4"
+      "php": "8.2"
     },
     "optimize-autoloader": true,
     "sort-packages": true,
@@ -12,11 +12,11 @@
   "minimum-stability": "stable",
   "prefer-stable": true,
   "require": {
-    "php": "^7.4|^8.2",
+    "php": "^8.2",
     "ext-json": "*",
     "ext-ctype": "*",
-    "automattic/jetpack-autoloader": "^6.0",
-    "cardanopress/framework": "^2.0",
+    "automattic/jetpack-autoloader": "6.0.4",
+    "cardanopress/framework": "^3.0",
     "themeplate/cpt": "^2.0",
     "woocommerce/action-scheduler": "^3.4"
   },
