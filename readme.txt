@@ -4,8 +4,8 @@ Donate link: https://www.paypal.com/donate/?hosted_button_id=T8MR6AMVWWGK8
 Tags: cardano, blockchain, web3, ada, token-gating
 Requires at least: 5.9
 Tested up to: 7.2.99
-Stable tag: 1.11.5
-Requires PHP: 7.4
+Stable tag: 2.0.0
+Requires PHP: 8.2
 License: GPLv3
 License URI: https://www.gnu.org/licenses/licenses.html
 Requires Plugins: cardanopress
@@ -21,7 +21,7 @@ The CardanoPress Governance plugin allows projects to engage with their users by
 For any decentralised autonomous organisation, this is a must. The Governance plugins will allow you to write and
 publish proposals, allow you to set up the parameters around voting power and view historic proposals and their results.
 
-This plugin requires the parent plugin [CardanoPress](https://wordpress.org/plugins/cardanopress/) and a free account with [Blockfrost](http://bit.ly/3W90KDd) to be able to talk to the Cardano blockchain.
+This plugin requires the parent plugin [CardanoPress](https://wordpress.org/plugins/cardanopress/), which reads the Cardano blockchain through a Chain Provider, Demeter or Blockfrost, set up in its settings.
 
 The plugin is created by the team at [PB Web Development](https://pbwebdev.com).
 
@@ -118,6 +118,12 @@ This plugin does not collect or process any personal user data unless you expres
 == Changelog ==
 
 You can follow our [GitHub release](https://github.com/CardanoPress/plugin-governance/releases) for full details on updates to the plugins.
+
+= 2.0.0 =
+- Require PHP 8.2 or higher; on older PHP, Governance stays inactive and shows an admin notice
+- Show an admin notice while CardanoPress is older than 2.0.0, which lets a site choose Demeter or Blockfrost as the Chain Provider
+- Update the bundled CardanoPress framework to 3.0.0
+- Update package and dependencies
 
 = 1.11.5 =
 - Fix a fatal error on proposal pages while CardanoPress is inactive or cannot start
@@ -220,6 +226,9 @@ First stable release (exact same version as 0.14.0)
 == Upgrade Notice ==
 
 Please ensure that you back up your website before upgrading or modifying any of the code.
+
+= 2.0.0 =
+Requires PHP 8.2 or higher; update PHP first. Update CardanoPress to 2.0.0 or higher to choose Demeter or Blockfrost as the Chain Provider before Blockfrost closes.
 
 = 1.11.1 =
 Fixes a fatal error when Blockfrost rate limits a request. The next major version of CardanoPress - Governance requires PHP 8.2 or higher; update PHP before updating to it.
