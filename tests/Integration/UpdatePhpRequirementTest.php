@@ -9,6 +9,7 @@ namespace Tests\Integration;
 use PBWebDev\CardanoPress\Governance\Application;
 use Plugin_Upgrader;
 use Tests\LoadDependencies;
+use TGM_Plugin_Activation;
 use Theme_Upgrader;
 use WP_Ajax_Upgrader_Skin;
 use WP_Error;
@@ -77,7 +78,7 @@ class UpdatePhpRequirementTest extends WP_UnitTestCase
     /**
      * @return array<string, array{?string}>
      */
-    public function metRequirements(): array
+    public function for_met_requirements(): array
     {
         return [
             'older PHP' => ['5.6'],
@@ -88,7 +89,7 @@ class UpdatePhpRequirementTest extends WP_UnitTestCase
     }
 
     /**
-     * @dataProvider metRequirements
+     * @dataProvider for_met_requirements
      */
     public function test_update_with_a_met_or_absent_requirement_goes_ahead(?string $requiresPhp): void
     {
@@ -132,7 +133,7 @@ class UpdatePhpRequirementTest extends WP_UnitTestCase
     /**
      * @return array<string, array{string, string, string[]}>
      */
-    public function rowActions(): array
+    public function for_row_actions(): array
     {
         $both = ['update', 'activate'];
 
@@ -145,7 +146,7 @@ class UpdatePhpRequirementTest extends WP_UnitTestCase
     }
 
     /**
-     * @dataProvider rowActions
+     * @dataProvider for_row_actions
      * @param string[] $expected
      */
     public function test_install_plugins_row_offers_update_only_when_php_is_met(
@@ -155,7 +156,7 @@ class UpdatePhpRequirementTest extends WP_UnitTestCase
     ): void {
         // TGMPA registers its plugins on admin screens only.
         do_action('tgmpa_register');
-        $plugin = \TGM_Plugin_Activation::get_instance()->plugins['cardanopress']['file_path'];
+        $plugin = TGM_Plugin_Activation::get_instance()->plugins['cardanopress']['file_path'];
         $this->pendingUpdate($requiresPhp, $plugin);
 
         $links = apply_filters(

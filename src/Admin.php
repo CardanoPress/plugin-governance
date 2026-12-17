@@ -9,6 +9,7 @@ namespace PBWebDev\CardanoPress\Governance;
 
 use CardanoPress\Foundation\AbstractAdmin;
 use CardanoPress\Dependencies\ThemePlate\Meta\PostMeta;
+use TGM_Plugin_Activation;
 use WP_Error;
 use WP_Upgrader;
 
@@ -255,7 +256,7 @@ Submit a proposal for discussion or vote in current proposals in our ecosystem.'
      */
     public function hideUpdateNeedingNewerPhp(array $actionLinks, string $slug): array
     {
-        $plugin = \TGM_Plugin_Activation::get_instance()->plugins[$slug]['file_path'] ?? '';
+        $plugin = TGM_Plugin_Activation::get_instance()->plugins[$slug]['file_path'] ?? '';
 
         if ('' !== $this->unmetUpdatePhp($plugin)) {
             unset($actionLinks['update']);
