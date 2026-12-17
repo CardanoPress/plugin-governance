@@ -9,6 +9,9 @@ namespace PBWebDev\CardanoPress\Governance;
 
 use CardanoPress\Foundation\AbstractAdmin;
 use CardanoPress\Dependencies\ThemePlate\Meta\PostMeta;
+use TGM_Plugin_Activation;
+use WP_Error;
+use WP_Upgrader;
 
 class Admin extends AbstractAdmin
 {
@@ -36,6 +39,9 @@ class Admin extends AbstractAdmin
         ]);
 
         add_action('tgmpa_register', [$this, 'recommendPlugins']);
+        add_filter('upgrader_pre_download', [$this, 'refuseUpdateNeedingNewerPhp'], 10, 4);
+        add_filter('tgmpa_plugin_action_links', [$this, 'hideUpdateNeedingNewerPhp'], 10, 2);
+        add_filter('tgmpa_network_admin_plugin_action_links', [$this, 'hideUpdateNeedingNewerPhp'], 10, 2);
         add_action('init', function () {
             $this->proposalArchiveFields();
             $this->proposalConfigFields();
@@ -206,5 +212,69 @@ Submit a proposal for discussion or vote in current proposals in our ecosystem.'
         ];
 
         tgmpa($plugins, $config);
+    }
+
+    /**
+     * WordPress's single-plugin update, which the Install Plugins row link runs, skips this
+     * check; the download step comes before WordPress deactivates the plugin.
+     *
+     * @param false|mixed $reply
+     * @param string $package
+     * @param WP_Upgrader $upgrader
+     * @param array<string, mixed> $hookExtra
+     * @return false|mixed|WP_Error
+     */
+    public function refuseUpdateNeedingNewerPhp($reply, $package, $upgrader, array $hookExtra = [])
+    {
+        if (false !== $reply || empty($hookExtra['plugin'])) {
+            return $reply;
+        }
+
+        $requiresPhp = $this->unmetUpdatePhp($hookExtra['plugin']);
+
+        if ('' === $requiresPhp) {
+            return $reply;
+        }
+
+        return new WP_Error(
+            'incompatible_php_required_version',
+            sprintf(
+                /* translators: 1: Current PHP version, 2: PHP version required by the new plugin version. */
+                __(
+                    'The PHP version on your server is %1$s, however the new plugin version requires %2$s.',
+                    'cardanopress-governance'
+                ),
+                PHP_VERSION,
+                $requiresPhp
+            )
+        );
+    }
+
+    /**
+     * @param array<string, string> $actionLinks
+     * @return array<string, string>
+     */
+    public function hideUpdateNeedingNewerPhp(array $actionLinks, string $slug): array
+    {
+        $plugin = TGM_Plugin_Activation::get_instance()->plugins[$slug]['file_path'] ?? '';
+
+        if ('' !== $this->unmetUpdatePhp($plugin)) {
+            unset($actionLinks['update']);
+        }
+
+        return $actionLinks;
+    }
+
+    /**
+     * The PHP version a plugin's pending update requires, when the site runs an older one.
+     *
+     * @return string Empty when the site meets it.
+     */
+    private function unmetUpdatePhp(string $plugin): string
+    {
+        $updates = get_site_transient('update_plugins');
+        $requiresPhp = $updates->response[$plugin]->requires_php ?? '';
+
+        return is_php_version_compatible($requiresPhp) ? '' : $requiresPhp;
     }
 }
