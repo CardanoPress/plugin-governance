@@ -11,7 +11,7 @@ return array(
 		'path'    => $vendorDir . '/cardanopress/framework/dependencies/compatibility.php'
 	),
 	'2b43a392f433dca4ade51933d5c0e521' => array(
-		'version' => 'dev-main',
+		'version' => '1.11.9999999.9999999-dev',
 		'path'    => $baseDir . '/compatibility.php'
 	),
 );
