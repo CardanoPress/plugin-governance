@@ -23,10 +23,12 @@ class ProposalWarnings implements HookInterface
         add_action('admin_footer-post-new.php', [$this, 'printScript']);
     }
 
+    /**
+     * Takes no nonce, since one would expire on a screen left open and silence the warnings: this only reads,
+     * and only for a user who can edit the proposal.
+     */
     public function sendWarnings(): void
     {
-        check_ajax_referer(self::ACTION);
-
         $postId = (int) ($_POST['postId'] ?? 0);
 
         if ('proposal' !== get_post_type($postId) || ! current_user_can('edit_post', $postId)) {
@@ -38,8 +40,8 @@ class ProposalWarnings implements HookInterface
         };
 
         wp_send_json_success([
-            'identifier' => self::identifier($postId, $value('identifier')),
-            'snapshot' => self::snapshot($postId, $value('date'), $value('time')),
+            'identifier' => self::identifierWarning($postId, $value('identifier')),
+            'snapshot' => self::snapshotWarning($postId, $value('date'), $value('time')),
         ]);
     }
 
@@ -52,7 +54,6 @@ class ProposalWarnings implements HookInterface
         }
 
         $request = [
-            '_wpnonce' => wp_create_nonce(self::ACTION),
             'action' => self::ACTION,
             'postId' => get_the_ID(),
         ];
@@ -139,7 +140,7 @@ class ProposalWarnings implements HookInterface
     }
 
     /** The warning about an identifier entered for a proposal, or an empty string when it will work. */
-    public static function identifier(int $postId, string $value): string
+    public static function identifierWarning(int $postId, string $value): string
     {
         $identifier = is_numeric($value) ? (int) $value : 0;
 
@@ -173,7 +174,7 @@ class ProposalWarnings implements HookInterface
      * The warning about a snapshot time entered for a proposal, or an empty string when it will work
      * or no longer matters.
      */
-    public static function snapshot(int $postId, string $date, string $time): string
+    public static function snapshotWarning(int $postId, string $date, string $time): string
     {
         if (
             'archive' === get_post_status($postId) ||

@@ -66,8 +66,8 @@ class ProposalWarningsTest extends WP_Ajax_UnitTestCase
     {
         $this->createProposal(7, $status);
 
-        $this->assertSame(self::DUPLICATE_7, ProposalWarnings::identifier($this->createProposal(), '7'));
-        $this->assertSame('', ProposalWarnings::identifier($this->createProposal(), '8'));
+        $this->assertSame(self::DUPLICATE_7, ProposalWarnings::identifierWarning($this->createProposal(), '7'));
+        $this->assertSame('', ProposalWarnings::identifierWarning($this->createProposal(), '8'));
     }
 
     public function test_a_proposal_does_not_clash_with_its_own_identifier_or_votes(): void
@@ -75,18 +75,18 @@ class ProposalWarningsTest extends WP_Ajax_UnitTestCase
         $postId = $this->createProposal(7);
         $this->recordUserMeta('cp_governance_7');
 
-        $this->assertSame('', ProposalWarnings::identifier($postId, '7'));
+        $this->assertSame('', ProposalWarnings::identifierWarning($postId, '7'));
 
         $this->createProposal(7, 'draft');
 
-        $this->assertSame(self::DUPLICATE_7, ProposalWarnings::identifier($postId, '7'));
+        $this->assertSame(self::DUPLICATE_7, ProposalWarnings::identifierWarning($postId, '7'));
     }
 
     public function test_another_post_type_does_not_use_up_an_identifier(): void
     {
         update_post_meta(self::factory()->post->create(), 'proposal_id', 7);
 
-        $this->assertSame('', ProposalWarnings::identifier($this->createProposal(), '7'));
+        $this->assertSame('', ProposalWarnings::identifierWarning($this->createProposal(), '7'));
         $this->assertSame(1, ProposalWarnings::nextIdentifier());
     }
 
@@ -95,11 +95,11 @@ class ProposalWarningsTest extends WP_Ajax_UnitTestCase
         $postId = $this->createProposal();
         $this->recordUserMeta('cp_governance_7');
 
-        $this->assertSame(self::VOTED_7, ProposalWarnings::identifier($postId, '7'));
+        $this->assertSame(self::VOTED_7, ProposalWarnings::identifierWarning($postId, '7'));
 
         update_post_meta($postId, 'proposal_id', 7);
 
-        $this->assertSame('', ProposalWarnings::identifier($postId, '7'));
+        $this->assertSame('', ProposalWarnings::identifierWarning($postId, '7'));
     }
 
     public function test_other_user_meta_sharing_the_prefix_is_not_a_vote(): void
@@ -108,7 +108,7 @@ class ProposalWarningsTest extends WP_Ajax_UnitTestCase
             $this->recordUserMeta($key);
         }
 
-        $this->assertSame('', ProposalWarnings::identifier($this->createProposal(), '7'));
+        $this->assertSame('', ProposalWarnings::identifierWarning($this->createProposal(), '7'));
         $this->assertSame(1, ProposalWarnings::nextIdentifier());
     }
 
@@ -131,15 +131,15 @@ class ProposalWarningsTest extends WP_Ajax_UnitTestCase
     {
         $this->createProposal((int) $value);
 
-        $this->assertSame(self::OUT_OF_RANGE, ProposalWarnings::identifier($this->createProposal(), $value));
+        $this->assertSame(self::OUT_OF_RANGE, ProposalWarnings::identifierWarning($this->createProposal(), $value));
     }
 
     public function test_the_ends_of_the_range_are_usable(): void
     {
         $postId = $this->createProposal();
 
-        $this->assertSame('', ProposalWarnings::identifier($postId, '1'));
-        $this->assertSame('', ProposalWarnings::identifier($postId, '9999'));
+        $this->assertSame('', ProposalWarnings::identifierWarning($postId, '1'));
+        $this->assertSame('', ProposalWarnings::identifierWarning($postId, '9999'));
     }
 
     public function test_the_first_identifier_is_1(): void
@@ -196,7 +196,6 @@ class ProposalWarningsTest extends WP_Ajax_UnitTestCase
         $this->_setRole($role);
 
         $_POST = [
-            '_wpnonce' => wp_create_nonce(ProposalWarnings::ACTION),
             'postId' => (string) $postId,
             'identifier' => '7',
             'date' => '',

@@ -342,7 +342,7 @@ class SnapshotTest extends WP_UnitTestCase
         update_option('gmt_offset', '5.5');
         $siteTime = time() + 19800 + $seconds;
 
-        return ProposalWarnings::snapshot($proposalPostId, gmdate('Y-m-d', $siteTime), gmdate('H:i', $siteTime));
+        return ProposalWarnings::snapshotWarning($proposalPostId, gmdate('Y-m-d', $siteTime), gmdate('H:i', $siteTime));
     }
 
     public function test_a_snapshot_time_is_past_or_future_by_the_time_of_the_site(): void
@@ -358,7 +358,7 @@ class SnapshotTest extends WP_UnitTestCase
         $proposalPostId = $this->createProposal('draft');
 
         foreach ([['', ''], ['2099-01-01', ''], ['', '10:00'], ['soon', '10:00']] as [$date, $time]) {
-            $this->assertSame(self::INCOMPLETE, ProposalWarnings::snapshot($proposalPostId, $date, $time));
+            $this->assertSame(self::INCOMPLETE, ProposalWarnings::snapshotWarning($proposalPostId, $date, $time));
         }
     }
 
@@ -367,7 +367,7 @@ class SnapshotTest extends WP_UnitTestCase
         $proposalPostId = $this->createProposal('archive');
 
         $this->assertSame('', $this->warningForTimeIn(-HOUR_IN_SECONDS, $proposalPostId));
-        $this->assertSame('', ProposalWarnings::snapshot($proposalPostId, '', ''));
+        $this->assertSame('', ProposalWarnings::snapshotWarning($proposalPostId, '', ''));
     }
 
     public function test_a_scheduled_snapshot_has_no_warning(): void
@@ -376,7 +376,7 @@ class SnapshotTest extends WP_UnitTestCase
         Snapshot::schedule(time() + HOUR_IN_SECONDS, $proposalPostId);
 
         $this->assertSame('', $this->warningForTimeIn(-HOUR_IN_SECONDS, $proposalPostId));
-        $this->assertSame('', ProposalWarnings::snapshot($proposalPostId, '', ''));
+        $this->assertSame('', ProposalWarnings::snapshotWarning($proposalPostId, '', ''));
     }
 
     /** @dataProvider for_taken_snapshots */
@@ -385,7 +385,7 @@ class SnapshotTest extends WP_UnitTestCase
         $proposalPostId = $this->createTakenSnapshot($kind);
 
         $this->assertSame('', $this->warningForTimeIn(-HOUR_IN_SECONDS, $proposalPostId));
-        $this->assertSame('', ProposalWarnings::snapshot($proposalPostId, '', ''));
+        $this->assertSame('', ProposalWarnings::snapshotWarning($proposalPostId, '', ''));
     }
 
     public function test_a_lost_snapshot_still_warns(): void
