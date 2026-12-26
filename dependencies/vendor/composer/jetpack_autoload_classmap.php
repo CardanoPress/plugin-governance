@@ -2054,6 +2054,10 @@ return array(
 		'version' => 'dev-main',
 		'path'    => $baseDir . '/../src/ProposalFields.php'
 	),
+	'PBWebDev\\CardanoPress\\Governance\\ProposalWarnings' => array(
+		'version' => 'dev-main',
+		'path'    => $baseDir . '/../src/ProposalWarnings.php'
+	),
 	'PBWebDev\\CardanoPress\\Governance\\Shortcode' => array(
 		'version' => 'dev-main',
 		'path'    => $baseDir . '/../src/Shortcode.php'

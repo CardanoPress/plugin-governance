@@ -69,6 +69,7 @@ class ComposerStaticInitad79bfe7c24c9f97bf145e7692b25527
         'PBWebDev\\CardanoPress\\Governance\\Proposal' => __DIR__ . '/../..' . '/../src/Proposal.php',
         'PBWebDev\\CardanoPress\\Governance\\ProposalCPT' => __DIR__ . '/../..' . '/../src/ProposalCPT.php',
         'PBWebDev\\CardanoPress\\Governance\\ProposalFields' => __DIR__ . '/../..' . '/../src/ProposalFields.php',
+        'PBWebDev\\CardanoPress\\Governance\\ProposalWarnings' => __DIR__ . '/../..' . '/../src/ProposalWarnings.php',
         'PBWebDev\\CardanoPress\\Governance\\Shortcode' => __DIR__ . '/../..' . '/../src/Shortcode.php',
         'PBWebDev\\CardanoPress\\Governance\\Snapshot' => __DIR__ . '/../..' . '/../src/Snapshot.php',
         'PBWebDev\\CardanoPress\\Governance\\Templates' => __DIR__ . '/../..' . '/../src/Templates.php',
