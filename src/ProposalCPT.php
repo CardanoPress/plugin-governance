@@ -118,11 +118,9 @@ class ProposalCPT implements HookInterface
             return;
         }
 
-        $difference = get_option('gmt_offset') * HOUR_IN_SECONDS;
-        $datetime = strtotime(implode(' ', $snapshot));
-        $timestamp = $datetime - $difference;
+        $timestamp = Snapshot::dueAt(implode(' ', $snapshot));
 
-        if (time() > $timestamp) {
+        if (null === $timestamp || time() > $timestamp) {
             return;
         }
 

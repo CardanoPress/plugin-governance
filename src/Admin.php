@@ -29,6 +29,7 @@ class Admin extends AbstractAdmin
     {
         $this->proposalFields->setupHooks();
         $this->proposalCPT->setupHooks();
+        (new ProposalWarnings())->setupHooks();
 
         $this->settingsPage('CardanoPress - Governance', [
             'parent' => 'edit.php?post_type=proposal',

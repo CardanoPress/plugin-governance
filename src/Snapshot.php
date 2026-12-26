@@ -79,6 +79,18 @@ class Snapshot implements HookInterface
         return false;
     }
 
+    /** When a date and time entered in the site's time falls due, or null when they cannot be read. */
+    public static function dueAt(string $siteTime): ?int
+    {
+        $datetime = strtotime($siteTime);
+
+        if (false === $datetime) {
+            return null;
+        }
+
+        return (int) ($datetime - (float) get_option('gmt_offset') * HOUR_IN_SECONDS);
+    }
+
     public static function schedule(int $timestamp, int $proposalPostId): int
     {
         return as_schedule_single_action(

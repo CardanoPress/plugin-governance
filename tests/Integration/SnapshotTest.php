@@ -16,6 +16,7 @@ use PBWebDev\CardanoPress\Governance\Calculator;
 use PBWebDev\CardanoPress\Governance\Profile;
 use PBWebDev\CardanoPress\Governance\Proposal;
 use PBWebDev\CardanoPress\Governance\ProposalFields;
+use PBWebDev\CardanoPress\Governance\ProposalWarnings;
 use PBWebDev\CardanoPress\Governance\Snapshot;
 use Tests\LoadDependencies;
 use WP_UnitTestCase;
@@ -25,6 +26,9 @@ class SnapshotTest extends WP_UnitTestCase
     use LoadDependencies;
 
     protected const POLICY = 'policy1';
+    // phpcs:ignore Generic.Files.LineLength.TooLong
+    protected const PAST = 'This snapshot time has already passed. Choose a future time to schedule a snapshot. Without a snapshot, voting power can change as holdings change.';
+    protected const INCOMPLETE = 'Enter both a snapshot date and a time.';
 
     protected function setUp(): void
     {
@@ -330,6 +334,65 @@ class SnapshotTest extends WP_UnitTestCase
             $snapshotAt,
             as_next_scheduled_action(Snapshot::HOOK . 'wallets', compact('proposalPostId'), Snapshot::GROUP)
         );
+    }
+
+    /** The warning for a snapshot time this far from now, entered in the time of a site 5.5 hours ahead of GMT. */
+    protected function warningForTimeIn(int $seconds, int $proposalPostId): string
+    {
+        update_option('gmt_offset', '5.5');
+        $siteTime = time() + 19800 + $seconds;
+
+        return ProposalWarnings::snapshot($proposalPostId, gmdate('Y-m-d', $siteTime), gmdate('H:i', $siteTime));
+    }
+
+    public function test_a_snapshot_time_is_past_or_future_by_the_time_of_the_site(): void
+    {
+        $proposalPostId = $this->createProposal('draft');
+
+        $this->assertSame(self::PAST, $this->warningForTimeIn(-HOUR_IN_SECONDS, $proposalPostId));
+        $this->assertSame('', $this->warningForTimeIn(HOUR_IN_SECONDS, $proposalPostId));
+    }
+
+    public function test_an_incomplete_snapshot_time_warns(): void
+    {
+        $proposalPostId = $this->createProposal('draft');
+
+        foreach ([['', ''], ['2099-01-01', ''], ['', '10:00'], ['soon', '10:00']] as [$date, $time]) {
+            $this->assertSame(self::INCOMPLETE, ProposalWarnings::snapshot($proposalPostId, $date, $time));
+        }
+    }
+
+    public function test_a_closed_proposal_has_no_snapshot_warning(): void
+    {
+        $proposalPostId = $this->createProposal('archive');
+
+        $this->assertSame('', $this->warningForTimeIn(-HOUR_IN_SECONDS, $proposalPostId));
+        $this->assertSame('', ProposalWarnings::snapshot($proposalPostId, '', ''));
+    }
+
+    public function test_a_scheduled_snapshot_has_no_warning(): void
+    {
+        $proposalPostId = $this->createProposal();
+        Snapshot::schedule(time() + HOUR_IN_SECONDS, $proposalPostId);
+
+        $this->assertSame('', $this->warningForTimeIn(-HOUR_IN_SECONDS, $proposalPostId));
+        $this->assertSame('', ProposalWarnings::snapshot($proposalPostId, '', ''));
+    }
+
+    /** @dataProvider for_taken_snapshots */
+    public function test_a_taken_snapshot_has_no_warning(string $kind): void
+    {
+        $proposalPostId = $this->createTakenSnapshot($kind);
+
+        $this->assertSame('', $this->warningForTimeIn(-HOUR_IN_SECONDS, $proposalPostId));
+        $this->assertSame('', ProposalWarnings::snapshot($proposalPostId, '', ''));
+    }
+
+    public function test_a_lost_snapshot_still_warns(): void
+    {
+        $proposalPostId = $this->createLostSnapshot();
+
+        $this->assertSame(self::PAST, $this->warningForTimeIn(-HOUR_IN_SECONDS, $proposalPostId));
     }
 
     protected function createTokenProposal(): int
