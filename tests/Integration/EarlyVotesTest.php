@@ -113,7 +113,15 @@ class EarlyVotesTest extends WP_UnitTestCase
         string $label,
         array $transaction
     ): void {
-        add_user_meta($this->userId, self::META_KEY, $saved);
+        global $wpdb;
+
+        // WordPress saves false and numbers as plain text, so store the value directly
+        $wpdb->insert($wpdb->usermeta, [
+            'user_id' => $this->userId,
+            'meta_key' => self::META_KEY,
+            'meta_value' => is_string($saved) ? $saved : serialize($saved),
+        ]);
+        wp_cache_delete($this->userId, 'user_meta');
 
         $this->assertSame([
             [
