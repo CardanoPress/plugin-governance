@@ -62,6 +62,7 @@ class SavedPolicyTest extends WP_UnitTestCase
 
             require_once dirname(__DIR__) . '/Fixtures/core-stand-in.php';
 
+            // The plugin takes core as running only when these classes exist too
             foreach (['Admin', 'Blockfrost'] as $class) {
                 class_alias(self::class, 'PBWebDev\\CardanoPress\\' . $class);
             }
