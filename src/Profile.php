@@ -9,29 +9,13 @@ namespace PBWebDev\CardanoPress\Governance;
 
 use CardanoPress\Foundation\AbstractProfile;
 
+/** @phpstan-type SavedVote array{option: string, transaction: string, power: int, time: int} */
 class Profile extends AbstractProfile
 {
     private string $prefix = 'cp_governance_';
 
     protected function initialize(): void
     {
-    }
-
-    public function getMetaPrefix(): string
-    {
-        return $this->prefix;
-    }
-
-    /** @return mixed[] */
-    public function getAllOwnedMeta(): array
-    {
-        $meta = array_filter($this->getMeta(''), function ($key) {
-            return 0 === strpos($key, $this->prefix);
-        }, ARRAY_FILTER_USE_KEY);
-
-        return array_map(static function ($a) {
-            return $a[0];
-        }, $meta);
     }
 
     public function saveVote(int $proposalId, string $option, string $transaction, int $power): bool
@@ -44,23 +28,46 @@ class Profile extends AbstractProfile
         );
     }
 
-    /** @return array<string, string> */
+    /** @return SavedVote */
     public function getVote(int $proposalId): array
     {
-        $saved = $this->getMeta($this->prefix . $proposalId, true);
+        return self::readVote($this->getMeta($this->prefix . $proposalId, true));
+    }
 
-        return $saved ?: [
-            'option' => '',
-            'transaction' => '',
-            'power' => '',
-            'time' => '',
+    /**
+     * Reads a vote saved by any version: up to 0.3.0 only the option as plain text,
+     * then the option and transaction, and since 0.6.0 also the power and time.
+     *
+     * @param mixed $saved
+     * @return SavedVote
+     */
+    public static function readVote($saved): array
+    {
+        if (! is_array($saved)) {
+            $saved = ['option' => $saved];
+        }
+
+        $text = static function (string $part) use ($saved): string {
+            $value = $saved[$part] ?? '';
+
+            return is_string($value) || is_int($value) || is_float($value) ? (string) $value : '';
+        };
+        $number = static function (string $part) use ($saved): int {
+            $value = $saved[$part] ?? 0;
+
+            return is_numeric($value) ? (int) $value : 0;
+        };
+
+        return [
+            'option' => $text('option'),
+            'transaction' => $text('transaction'),
+            'power' => $number('power'),
+            'time' => $number('time'),
         ];
     }
 
     public function hasVoted(int $proposalId): string
     {
-        $saved = $this->getVote($proposalId);
-
-        return $saved['option'] ?? '';
+        return $this->getVote($proposalId)['option'];
     }
 }

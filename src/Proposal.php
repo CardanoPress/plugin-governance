@@ -11,6 +11,13 @@ use CardanoPress\Helpers\WalletHelper;
 use DateTimeZone;
 
 /**
+ * @phpstan-import-type SavedVote from Profile
+ * @phpstan-type CastedVote array{
+ *     option: string,
+ *     transaction: array{hash: string, link: string},
+ *     power: int,
+ *     time: string,
+ * }
  * @phpstan-type ProposalOptions array{value: int, label: string}[]
  * @phpstan-type ProposalFee array{amount: int, address: array{mainnet: string, testnet: string}}
  * @phpstan-type ProposalStructure array{
@@ -344,7 +351,7 @@ class Proposal
         return array_sum($powers);
     }
 
-    /** @return array<array<string, mixed>> */
+    /** @return CastedVote[] */
     public function getCastedVotes(): array
     {
         global $wpdb;
@@ -354,8 +361,8 @@ class Proposal
         $result = [];
 
         foreach ($wpdb->get_results($wpdb->prepare($sql, $key), ARRAY_A) as $saved) {
-            $user = $saved['user_id'];
-            $data = maybe_unserialize($saved['meta_value']);
+            $user = (int) $saved['user_id'];
+            $data = Profile::readVote(maybe_unserialize($saved['meta_value']));
 
             $result[] = $this->formatVoteData($user, $data);
         }
@@ -364,28 +371,23 @@ class Proposal
     }
 
     /**
-     * @param array<string, mixed> $data
-     * @return array<string, mixed>
+     * @param SavedVote $data
+     * @return CastedVote
      */
     protected function formatVoteData(int $userId, array $data): array
     {
         $user = get_user_by('id', $userId);
+        $network = $user ? (new Profile($user))->connectedNetwork() : '';
+        $hash = $data['transaction'];
+        $link = $hash ? WalletHelper::getCardanoscanLink($network ?: 'mainnet', 'transaction/' . $hash) : '';
 
-        if (! $user) {
-            return $data;
-        }
-
-        $userProfile = new Profile($user);
-        $network = $userProfile->connectedNetwork() ?: 'mainnet';
-
-        $data['option'] = $this->getOptionLabel($data['option']);
-        $data['transaction'] = [
-            'hash' => $data['transaction'],
-            'link' => WalletHelper::getCardanoscanLink($network, 'transaction/' . $data['transaction']),
+        return [
+            'option' => $this->getOptionLabel($data['option']),
+            'transaction' => compact('hash', 'link'),
+            'power' => $data['power'],
+            // Without a transaction, a saved time is that of the update that converted the vote
+            'time' => $hash && $data['time'] ? $this->formatDate($data['time']) : '--',
         ];
-        $data['time'] = $this->formatDate($data['time']);
-
-        return $data;
     }
 
     protected function formatDate(int $timestamp): string
