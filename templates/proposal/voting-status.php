@@ -34,12 +34,11 @@ $unrecorded = count($powers) - count(array_filter($powers));
 
     <p class="mt-4 mb-0 italic">*
         <strong><?php echo esc_html($proposal->getTotalVotes()); ?></strong> unique votes with
+        <strong><?php echo esc_html($proposal->getTotalPower()); ?></strong>
+        <?php echo $unrecorded ? 'recorded' : 'total'; ?> voting power.
         <?php if ($unrecorded) : ?>
-            <strong><?php echo esc_html($proposal->getTotalPower()); ?></strong> recorded voting power.
             <strong><?php echo esc_html((string) $unrecorded); ?></strong>
             <?php echo 1 === $unrecorded ? 'vote has' : 'votes have'; ?> no recorded power.
-        <?php else : ?>
-            <strong><?php echo esc_html($proposal->getTotalPower()); ?></strong> total voting power.
         <?php endif; ?>
     </p>
 </div>
