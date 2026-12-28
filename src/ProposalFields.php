@@ -169,13 +169,65 @@ class ProposalFields implements HookInterface
         return $data;
     }
 
-    /** @return array<string, mixed> */
-    public function getPolicy(): array
+    /**
+     * Read past Application::option(), which would keep the settings of this early read for the whole request.
+     *
+     * @return mixed
+     */
+    public function savedGlobalPolicy()
     {
+        $options = (array) get_option(Admin::OPTION_KEY, []);
+
+        return $options['global_policy'] ?? '';
+    }
+
+    /**
+     * The Policy ID the proposal form on screen starts from.
+     *
+     * @return mixed
+     */
+    public function savedProposalPolicy()
+    {
+        if ($this->inAddNewPage()) {
+            return $this->savedGlobalPolicy();
+        }
+
+        return $this->inEditPage() ? get_post_meta((int) $_REQUEST['post'], 'proposal_policy', true) : '';
+    }
+
+    /**
+     * The listed Policy IDs, plus the saved one when it is not among them. Without its saved Policy ID in the list,
+     * the form shows the first one, and the next save stores that one.
+     *
+     * @return array<string, string>
+     */
+    protected function policyOptions(string $saved): array
+    {
+        if (! $saved) {
+            return $this->policyIds;
+        }
+
+        // Without CardanoPress its list cannot be read, so nothing is known about the saved Policy ID
+        $label = ! $this->application->isReady() ? $saved : sprintf(
+            /* translators: %s: a Policy ID that is no longer in CardanoPress's Policy ID list */
+            __('No longer listed: %s', 'cardanopress-governance'),
+            $saved
+        );
+
+        return $this->policyIds + [$saved => $label];
+    }
+
+    /**
+     * @param mixed $saved the Policy ID the form starts from
+     * @return array<string, mixed>
+     */
+    public function getPolicy($saved = ''): array
+    {
+        $saved = is_string($saved) ? $saved : '';
         $data = [
             'title' => __('Policy ID', 'cardanopress-governance'),
             'type' => 'select',
-            'options' => $this->policyIds,
+            'options' => $this->policyOptions($saved),
             'required' => true,
         ];
 

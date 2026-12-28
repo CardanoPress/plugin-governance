@@ -73,7 +73,7 @@ Submit a proposal for discussion or vote in current proposals in our ecosystem.'
             'data_prefix' => 'global_',
             'fields' => [
                 'discussion' => $this->proposalFields->getDiscussion(),
-                'policy' => $this->proposalFields->getPolicy(),
+                'policy' => $this->proposalFields->getPolicy($this->proposalFields->savedGlobalPolicy()),
                 'calculation' => $this->proposalFields->getCalculation(),
                 'fee' => $this->proposalFields->getFee(),
             ],
@@ -136,7 +136,7 @@ Submit a proposal for discussion or vote in current proposals in our ecosystem.'
             ],
             'config' => $this->proposalFields->getConfig(),
             'discussion' => $this->proposalFields->getDiscussion(),
-            'policy' => $this->proposalFields->getPolicy(),
+            'policy' => $this->proposalFields->getPolicy($this->proposalFields->savedProposalPolicy()),
             'calculation' => $this->proposalFields->getCalculation(),
             'fee' => $this->proposalFields->getFee(),
             'options' => [
