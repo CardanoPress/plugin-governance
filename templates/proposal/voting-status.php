@@ -13,6 +13,9 @@ if (empty($proposal)) {
     $proposal = cpGovernance()->getProposalInstance((int) get_the_ID());
 }
 
+$powers = array_column($proposal->getCastedVotes(), 'power');
+$unrecorded = count($powers) - count(array_filter($powers));
+
 ?>
 
 <div>
@@ -31,6 +34,11 @@ if (empty($proposal)) {
 
     <p class="mt-4 mb-0 italic">*
         <strong><?php echo esc_html($proposal->getTotalVotes()); ?></strong> unique votes with
-        <strong><?php echo esc_html($proposal->getTotalPower()); ?></strong> total voting power.
+        <strong><?php echo esc_html($proposal->getTotalPower()); ?></strong>
+        <?php echo $unrecorded ? 'recorded' : 'total'; ?> voting power.
+        <?php if ($unrecorded) : ?>
+            <strong><?php echo esc_html((string) $unrecorded); ?></strong>
+            <?php echo 1 === $unrecorded ? 'vote has' : 'votes have'; ?> no recorded power.
+        <?php endif; ?>
     </p>
 </div>
