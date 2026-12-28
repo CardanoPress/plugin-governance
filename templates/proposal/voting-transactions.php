@@ -28,13 +28,17 @@ $votes = $proposal->getCastedVotes();
             <?php foreach ($votes as $casted) : ?>
                 <tr>
                     <td>
-                        <p><a href="<?php echo esc_url($casted['transaction']['link']); ?>" target="_blank">
-                            <?php echo esc_html($casted['transaction']['hash']); ?>
-                        </a></p>
+                        <?php if ($casted['transaction']['hash']) : ?>
+                            <p><a href="<?php echo esc_url($casted['transaction']['link']); ?>" target="_blank">
+                                <?php echo esc_html($casted['transaction']['hash']); ?>
+                            </a></p>
+                        <?php else : ?>
+                            <p>No transaction recorded</p>
+                        <?php endif; ?>
                         <small><?php echo esc_html($casted['time']); ?></small>
                     </td>
                     <td><?php echo esc_html($casted['option']); ?></td>
-                    <td><?php echo esc_html($casted['power']); ?>&curren;</td>
+                    <td><?php echo $casted['power'] ? esc_html($casted['power']) . '&curren;' : '--'; ?></td>
                 </tr>
             <?php endforeach; ?>
         <?php endif; ?>
