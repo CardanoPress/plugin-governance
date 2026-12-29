@@ -99,11 +99,11 @@ class NewProposalFeeTest extends WP_UnitTestCase
         $fee = [];
 
         foreach (self::INPUTS as $name => $key) {
-            $value = "//input[@name='themeplate[proposal_fee]$key']/@value";
+            $query = "//input[@name='themeplate[proposal_fee]$key']/@value";
 
-            $this->assertSame(1.0, $form->evaluate("count($value)"));
+            $this->assertSame(1.0, $form->evaluate("count($query)"));
 
-            $fee[$name] = $form->evaluate("string($value)");
+            $fee[$name] = $form->evaluate("string($query)");
         }
 
         return $fee;
