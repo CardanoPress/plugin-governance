@@ -36,7 +36,6 @@ class ProposalCPT implements HookInterface
         add_action('wp_insert_post', [$this, 'prepareData'], 10, 2);
         add_action('wp_insert_post', [$this, 'scheduleSnapshot'], 10, 2);
         add_action('pre_get_posts', [$this, 'customizeStatus']);
-        add_filter('use_block_editor_for_post_type', [$this, 'noBlocks'], 10, 2);
         add_action(Installer::DATA_PREFIX . 'activating', [$this, 'pluginActivating']);
         $this->register();
     }
@@ -143,14 +142,5 @@ class ProposalCPT implements HookInterface
 
         $future->public = true;
         $future->protected = false;
-    }
-
-    public function noBlocks(bool $status, string $postType): bool
-    {
-        if ('proposal' === $postType) {
-            $status = false;
-        }
-
-        return $status;
     }
 }

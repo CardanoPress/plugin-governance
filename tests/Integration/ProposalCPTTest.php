@@ -34,4 +34,34 @@ class ProposalCPTTest extends WP_UnitTestCase
 
         $this->assertSame([1 => 5], get_post_meta($postId, '_proposal_data', true));
     }
+
+    public function test_proposals_open_in_the_block_editor_unless_the_site_chooses_otherwise(): void
+    {
+        $this->loadDependencies();
+        (new ProposalCPT(null))->setupHooks();
+
+        $this->assertTrue(use_block_editor_for_post_type('proposal'));
+
+        add_filter('use_block_editor_for_post_type', '__return_false', 100);
+
+        $this->assertFalse(use_block_editor_for_post_type('proposal'));
+    }
+
+    public function test_setupHooks_leaves_the_choice_of_editor_alone(): void
+    {
+        $this->loadDependencies();
+        (new ProposalCPT(null))->setupHooks();
+
+        $own = [];
+
+        foreach ($GLOBALS['wp_filter']['use_block_editor_for_post_type']->callbacks ?? [] as $callbacks) {
+            foreach ($callbacks as $callback) {
+                if (is_array($callback['function']) && $callback['function'][0] instanceof ProposalCPT) {
+                    $own[] = $callback['function'][1];
+                }
+            }
+        }
+
+        $this->assertSame([], $own);
+    }
 }
