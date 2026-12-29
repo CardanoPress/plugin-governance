@@ -311,10 +311,10 @@ class ProposalFields implements HookInterface
         ];
 
         if ($this->inAddNewPage()) {
-            $global = $this->application->option('global_calculation');
+            $global = $this->application->option('global_fee');
 
-            if ($global) {
-                $data['default'] = array_values((array)$global);
+            if (is_array($global) && ! empty($global['amount'])) {
+                $data['default'] = $global;
             }
         }
 
